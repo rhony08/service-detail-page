@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ajukan Pesanan — LayananKu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="data.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-100 text-gray-800 antialiased pb-32">
+
+  <!-- ======================= HEADER ======================= -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-gray-200">
+    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+      <a href="index.html" aria-label="Kembali ke beranda" class="w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+        <i class="fa-solid fa-arrow-left text-gray-700"></i>
+      </a>
+      <h1 class="font-semibold text-gray-900">Ajukan Pesanan</h1>
+      <span class="w-10"></span>
+    </div>
+  </header>
+
+  <!-- ======================= FORM ======================= -->
+  <main id="pageContent" class="max-w-3xl mx-auto px-4 pt-6"></main>
+
+  <!-- ======================= STICKY SUBMIT BAR ======================= -->
+  <footer id="ctaBar" class="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"></footer>
+
+  <script>
+    const service = getServiceFromUrl();
+    document.title = `Ajukan Pesanan — ${service.title}`;
+
+    const avatarUrl = (text, size = 48) => `https://placehold.co/${size}x${size}/2563eb/ffffff?text=${text}`;
+    const inputCls = "w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-blue-100 transition";
+
+    document.getElementById("pageContent").innerHTML = `
+      <!-- RINGKASAN LAYANAN -->
+      <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 flex items-center gap-4">
+        <img src="${avatarUrl(service.avatarText)}" alt="Foto profil ${service.provider}" class="w-12 h-12 rounded-xl object-cover flex-shrink-0" />
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-gray-900 leading-snug">${service.title}</h2>
+          <p class="mt-0.5 text-xs text-gray-500">
+            <i class="fa-solid fa-user-check text-primary-600 mr-1"></i>${service.provider}
+            <span class="mx-1">·</span>
+            <i class="fa-solid fa-star text-amber-400 mr-1"></i>${service.rating} (${service.reviewCount})
+          </p>
+        </div>
+        <p class="font-bold text-primary-600 flex-shrink-0">${formatRupiah(service.price)}</p>
+      </section>
+
+      <form id="orderForm" class="mt-4 space-y-4" novalidate>
+        <!-- DATA PEMESAN -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6">
+          <h2 class="font-bold text-gray-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-primary-50 text-primary-600 text-xs grid place-items-center font-bold">1</span>
+            Data Pemesan
+          </h2>
+          <div class="mt-4 grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="name" class="block text-sm font-medium text-gray-700 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+              <input id="name" type="text" required placeholder="cth: Budi Santoso" class="${inputCls}" />
+              <p class="error hidden mt-1 text-xs text-red-500">Nama wajib diisi.</p>
+            </div>
+            <div>
+              <label for="phone" class="block text-sm font-medium text-gray-700 mb-1.5">Nomor WhatsApp <span class="text-red-500">*</span></label>
+              <input id="phone" type="tel" required placeholder="cth: 081234567890" class="${inputCls}" />
+              <p class="error hidden mt-1 text-xs text-red-500">Nomor WhatsApp wajib diisi.</p>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
+              <input id="email" type="email" placeholder="cth: budi@email.com" class="${inputCls}" />
+            </div>
+          </div>
+        </section>
+
+        <!-- DETAIL PERMINTAAN -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6">
+          <h2 class="font-bold text-gray-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-primary-50 text-primary-600 text-xs grid place-items-center font-bold">2</span>
+            Detail Permintaan
+          </h2>
+          <div class="mt-4 space-y-4">
+            <div>
+              <label for="package" class="block text-sm font-medium text-gray-700 mb-1.5">Pilih Paket <span class="text-red-500">*</span></label>
+              <select id="package" class="${inputCls}">
+                <option value="paket-lengkap">Paket Lengkap — ${formatRupiah(service.price)}</option>
+                <option value="paket-standar">Paket Standar — ${formatRupiah(Math.round(service.price * 0.7))}</option>
+                <option value="konsultasi">Konsultasi Awal — ${formatRupiah(Math.round(service.price * 0.15))}</option>
+              </select>
+            </div>
+            <div>
+              <label for="description" class="block text-sm font-medium text-gray-700 mb-1.5">Deskripsi Kebutuhan <span class="text-red-500">*</span></label>
+              <textarea id="description" rows="4" required placeholder="Jelaskan kebutuhan Anda secara singkat..." class="${inputCls} resize-none"></textarea>
+              <p class="error hidden mt-1 text-xs text-red-500">Deskripsi kebutuhan wajib diisi.</p>
+            </div>
+            <div>
+              <label for="date" class="block text-sm font-medium text-gray-700 mb-1.5">Tanggal Mulai</label>
+              <input id="date" type="date" class="${inputCls}" />
+            </div>
+            <div>
+              <label for="address" class="block text-sm font-medium text-gray-700 mb-1.5">Lokasi / Alamat</label>
+              <input id="address" type="text" placeholder="cth: Jl. Merdeka No. 12, Jakarta" class="${inputCls}" />
+            </div>
+          </div>
+        </section>
+
+        <!-- SYARAT -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6">
+          <h2 class="font-bold text-gray-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-primary-50 text-primary-600 text-xs grid place-items-center font-bold">3</span>
+            Konfirmasi
+          </h2>
+          <label class="mt-4 flex items-start gap-3 text-sm text-gray-600 cursor-pointer">
+            <input id="agree" type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600" />
+            <span>Saya setuju dengan <a href="#" class="text-primary-600 font-medium underline">syarat &amp; ketentuan</a> dan
+            menyetujui estimasi biaya yang ditampilkan. Pembayaran dilakukan setelah penyedia menyetujui permintaan.</span>
+          </label>
+          <p id="agreeError" class="error hidden mt-2 text-xs text-red-500">Anda harus menyetujui syarat &amp; ketentuan.</p>
+        </section>
+
+        <!-- RINGKASAN BIAYA -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6">
+          <h2 class="font-bold text-gray-900 mb-4">Ringkasan Biaya</h2>
+          <div class="space-y-2 text-sm text-gray-600">
+            <div class="flex justify-between"><span>${service.title}</span><span id="summaryService"></span></div>
+            <div class="flex justify-between"><span>Biaya layanan (5%)</span><span id="summaryFee"></span></div>
+            <div class="border-t border-gray-200 pt-3 flex justify-between text-base font-bold text-gray-900">
+              <span>Total Estimasi</span><span id="summaryTotal" class="text-primary-600"></span>
+            </div>
+          </div>
+        </section>
+      </form>
+    `;
+
+    const CTA_HTML = `
+      <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <p class="text-xs text-gray-500">Total Estimasi</p>
+          <p id="ctaTotal" class="text-lg sm:text-xl font-bold text-gray-900 leading-tight"></p>
+        </div>
+        <button type="submit" form="orderForm"
+                class="inline-flex items-center justify-center gap-2 px-6 sm:px-10 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition-colors flex-shrink-0">
+          <i class="fa-solid fa-file-signature"></i> Kirim Permintaan
+        </button>
+      </div>`;
+
+    document.getElementById("ctaBar").innerHTML = CTA_HTML;
+
+    const packages = {
+      "paket-lengkap": service.price,
+      "paket-standar": Math.round(service.price * 0.7),
+      "konsultasi": Math.round(service.price * 0.15)
+    };
+
+    function updateSummary() {
+      const base = packages[document.getElementById("package").value];
+      const fee = Math.round(base * 0.05);
+      const total = base + fee;
+      document.getElementById("summaryService").textContent = formatRupiah(base);
+      document.getElementById("summaryFee").textContent = formatRupiah(fee);
+      document.getElementById("summaryTotal").textContent = formatRupiah(total);
+      document.getElementById("ctaTotal").textContent = formatRupiah(total);
+    }
+    document.getElementById("package").addEventListener("change", updateSummary);
+    updateSummary();
+
+    document.getElementById("orderForm").addEventListener("submit", e => {
+      e.preventDefault();
+      let valid = true;
+      document.querySelectorAll(".error").forEach(el => el.classList.add("hidden"));
+
+      const name = document.getElementById("name");
+      const phone = document.getElementById("phone");
+      const description = document.getElementById("description");
+      const agree = document.getElementById("agree");
+
+      if (!name.value.trim()) { valid = false; name.closest("div").querySelector(".error").classList.remove("hidden"); }
+      if (!phone.value.trim()) { valid = false; phone.closest("div").querySelector(".error").classList.remove("hidden"); }
+      if (!description.value.trim()) { valid = false; description.closest("div").querySelector(".error").classList.remove("hidden"); }
+      if (!agree.checked) { valid = false; document.getElementById("agreeError").classList.remove("hidden"); }
+      if (!valid) return;
+
+      const orderNumber = "LK-" + Date.now().toString().slice(-8);
+      document.getElementById("pageContent").innerHTML = `
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 sm:p-12 text-center">
+          <span class="mx-auto w-20 h-20 rounded-full bg-emerald-50 text-emerald-500 grid place-items-center">
+            <i class="fa-solid fa-check text-4xl"></i>
+          </span>
+          <h2 class="mt-5 text-2xl font-bold text-gray-900">Permintaan Terkirim!</h2>
+          <p class="mt-2 text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
+            Terima kasih, <strong>${name.value.trim()}</strong>. Permintaan Anda untuk
+            <strong>${service.title}</strong> telah dikirim ke ${service.provider}.
+            Kami akan mengirimkan konfirmasi melalui WhatsApp <strong>${phone.value.trim()}</strong>.
+          </p>
+          <div class="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-50 border border-gray-200 text-sm text-gray-700">
+            <i class="fa-solid fa-receipt text-primary-600"></i>
+            No. Permintaan: <strong class="font-mono">${orderNumber}</strong>
+          </div>
+          <p class="mt-4 text-xs text-gray-400">Penyedia jasa akan merespons dalam 1×24 jam kerja.</p>
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href="index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors">
+              <i class="fa-solid fa-house"></i> Kembali ke Beranda
+            </a>
+            <a href="detail-layanan.html?id=${service.id}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+              Lihat Layanan Lain
+            </a>
+          </div>
+        </section>`;
+      document.getElementById("ctaBar").innerHTML = "";
+    });
+  </script>
+</body>
+</html>
