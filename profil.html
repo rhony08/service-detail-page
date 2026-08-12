@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Penyedia — LayananKu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="data.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-100 text-gray-800 antialiased pb-32">
+
+  <!-- ======================= HEADER ======================= -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-gray-200">
+    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
+      <a href="#" aria-label="Kembali" class="w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+        <i class="fa-solid fa-arrow-left text-gray-700"></i>
+      </a>
+      <h1 class="font-semibold text-gray-900">Profil Penyedia Jasa</h1>
+      <span class="w-10"></span>
+    </div>
+  </header>
+
+  <main id="pageContent" class="max-w-4xl mx-auto px-4 pt-6"></main>
+
+  <!-- ======================= STICKY CTA ======================= -->
+  <footer id="ctaBar" class="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"></footer>
+
+  <script>
+    const service = getServiceFromUrl();
+    const backLink = document.querySelector('header a');
+    backLink.href = "detail-layanan.html?id=" + service.id;
+    document.title = `Profil ${service.provider} — LayananKu`;
+
+    const imgUrl = text => "https://placehold.co/600x600/e2e8f0/64748b?text=" + encodeURIComponent(text);
+    const avatarUrl = (text, size = 96) => `https://placehold.co/${size}x${size}/2563eb/ffffff?text=${text}`;
+    const servicesByProvider = SERVICES.filter(s => s.provider === service.provider);
+
+    document.getElementById("pageContent").innerHTML = `
+      <!-- KARTU PENYEDIA -->
+      <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+          <img src="${avatarUrl(service.avatarText)}" alt="Foto profil ${service.provider}"
+               class="w-24 h-24 rounded-full object-cover ring-4 ring-blue-50 flex-shrink-0 mx-auto sm:mx-0" />
+          <div class="flex-1 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <h2 class="text-2xl font-bold text-gray-900">${service.provider}</h2>
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">
+                <i class="fa-solid fa-circle-check"></i> Terverifikasi
+              </span>
+            </div>
+            <p class="mt-1 text-sm text-gray-500">
+              <i class="fa-solid fa-location-dot mr-1"></i> ${service.location}
+              <span class="mx-2">·</span>
+              <i class="fa-solid fa-calendar-check mr-1"></i> Bergabung ${service.memberSince}
+              <span class="mx-2">·</span>
+              <i class="fa-solid fa-tag mr-1"></i> ${service.category}
+            </p>
+            <p class="mt-3 text-sm text-gray-600 leading-relaxed max-w-xl mx-auto sm:mx-0">
+              ${service.short} Kami berkomitmen memberikan hasil terbaik dengan komunikasi yang transparan
+              dan pengerjaan yang tepat waktu untuk setiap proyek.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <a href="pesan.html?id=${service.id}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors">
+                <i class="fa-solid fa-comment-dots"></i> Chat Penyedia
+              </a>
+              <a href="detail-layanan.html?id=${service.id}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+                Lihat Layanan Ini
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATISTIK PENYEDIA -->
+      <section class="mt-4 grid grid-cols-3 gap-3 sm:gap-4 text-center">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 py-4">
+          <p class="text-2xl font-bold text-gray-900">${service.rating}</p>
+          <p class="mt-0.5 text-xs text-gray-500"><i class="fa-solid fa-star text-amber-400 mr-1"></i>Rating</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 py-4">
+          <p class="text-2xl font-bold text-gray-900">${service.orders}+</p>
+          <p class="mt-0.5 text-xs text-gray-500"><i class="fa-solid fa-boxes-stacked text-gray-400 mr-1"></i>Pesanan Selesai</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 py-4">
+          <p class="text-2xl font-bold text-gray-900">${service.reviewCount}</p>
+          <p class="mt-0.5 text-xs text-gray-500"><i class="fa-solid fa-comment text-gray-400 mr-1"></i>Ulasan</p>
+        </div>
+      </section>
+
+      <!-- LAYANAN PENYEDIA -->
+      <section aria-labelledby="services-title" class="mt-8">
+        <h2 id="services-title" class="text-lg font-bold text-gray-900 mb-4">Layanan dari ${service.provider}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${servicesByProvider.map(s => `
+            <a href="detail-layanan.html?id=${s.id}" class="group bg-white rounded-2xl border border-gray-200 shadow-sm p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-semibold text-gray-900 leading-snug group-hover:text-primary-600 transition-colors">${s.title}</h3>
+                <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-medium flex-shrink-0">${s.category}</span>
+              </div>
+              <div class="mt-3 flex items-center gap-4 text-xs text-gray-600">
+                <span class="inline-flex items-center gap-1"><i class="fa-solid fa-star text-amber-400"></i>${s.rating} (${s.reviewCount})</span>
+                <span class="inline-flex items-center gap-1"><i class="fa-solid fa-boxes-stacked text-gray-400"></i>${s.orders} pesanan</span>
+              </div>
+              <p class="mt-3 font-bold text-primary-600">${formatRupiah(s.price)}</p>
+            </a>`).join("")}
+        </div>
+      </section>
+
+      <!-- PORTOFOLIO -->
+      <section aria-labelledby="portfolio-title" class="mt-8">
+        <h2 id="portfolio-title" class="text-lg font-bold text-gray-900 mb-4">Portofolio &amp; Hasil Kerja</h2>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          ${service.portfolio.map((label, i) => `
+            <figure class="group relative overflow-hidden rounded-xl bg-gray-200 aspect-square">
+              <img src="${imgUrl(label)}" alt="Hasil kerja: ${label}" loading="lazy"
+                   class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent text-white text-xs font-medium px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                ${label}
+              </figcaption>
+            </figure>`).join("")}
+        </div>
+      </section>
+
+      <!-- ULASAN -->
+      <section aria-labelledby="reviews-title" class="mt-8 pb-4">
+        <h2 id="reviews-title" class="text-lg font-bold text-gray-900 mb-4">Ulasan Pelanggan</h2>
+        <div class="space-y-4">
+          ${service.reviews.map(r => `
+            <article class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+              <div class="flex items-start gap-3">
+                <img src="${avatarUrl(r.initials, 48)}" alt="Foto profil ${r.name}" class="w-11 h-11 rounded-full object-cover flex-shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center justify-between gap-x-2">
+                    <h3 class="font-semibold text-gray-900 text-sm">${r.name}</h3>
+                    <time class="text-xs text-gray-400">${r.date}</time>
+                  </div>
+                  <div class="mt-0.5 text-amber-400 text-xs" aria-label="Rating ${r.stars} dari 5">${starIcons(r.stars)}</div>
+                  <p class="mt-2 text-sm text-gray-600 leading-relaxed">${r.comment}</p>
+                </div>
+              </div>
+            </article>`).join("")}
+        </div>
+      </section>
+    `;
+
+    document.getElementById("ctaBar").innerHTML = `
+      <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <p class="text-xs text-gray-500">${service.provider}</p>
+          <p class="text-lg sm:text-xl font-bold text-gray-900 leading-tight">
+            ${formatRupiah(service.price)}
+            <span class="text-xs font-normal text-gray-400">/ paket</span>
+          </p>
+        </div>
+        <a href="pesan.html?id=${service.id}"
+           class="inline-flex items-center justify-center gap-2 px-6 sm:px-10 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition-colors flex-shrink-0">
+          <i class="fa-solid fa-paper-plane"></i> Ajukan Pesanan
+        </a>
+      </div>`;
+  </script>
+</body>
+</html>
